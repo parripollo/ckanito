@@ -33,13 +33,25 @@ tools and more. Read more at `ckan.org <https://ckan.org/>`_.
 Installation
 ------------
 
-To run it locally you need PostgreSQL (``apt install postgresql``) and
+To run it locally you need PostgreSQL (``apt install postgresql``, or Docker) and
 `uv <https://docs.astral.sh/uv/>`_::
 
     git clone https://github.com/parripollo/ckanito.git && cd ckanito
     uv sync
     uv run ckan dev sql | sudo -u postgres psql   # once: roles and databases
     uv run ckan dev                               # http://localhost:5000
+
+PostgreSQL can be the one installed on your machine, as above, or a
+container, with no ``sudo`` and without touching the local one. Give the
+container its own port and set ``PGPORT``::
+
+    docker run -d --name ckan-db -e POSTGRES_PASSWORD=pass -p 127.0.0.1:8013:5432 postgres:18
+    export PGPORT=8013                            # in every new terminal
+    uv run ckan dev sql | docker exec -i ckan-db psql -U postgres   # once, when it is up
+    uv run ckan dev
+
+``docker stop ckan-db`` stops the database and ``docker start ckan-db``
+brings it back with its data.
 
 ``ckan dev`` writes ``ckan.ini``, runs the migrations, creates the first
 sysadmin and starts the server. The sysadmin is ``admin`` and its password
