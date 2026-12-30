@@ -977,6 +977,18 @@ class TestPackage:
             dataset["id"])
         assert newer_activities_url_url not in response.body
 
+    @pytest.mark.parametrize("param", ["after", "before"])
+    def test_page_without_activities(self, app, param):
+        dataset = factories.Dataset()
+        # a timestamp with nothing on that side of it
+        timestamp = "4102444800" if param == "after" else "1"
+
+        url = url_for("activity.package_activity", id=dataset["id"])
+        response = app.get(url, query_string={param: timestamp}, status=200)
+
+        # no pagination links
+        assert 'href="{}?'.format(url) not in response.body
+
     @pytest.mark.ckan_config("ckan.activity_list_limit", "3")
     def test_next_before_buttons(self, app):
 

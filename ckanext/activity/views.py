@@ -57,7 +57,7 @@ def _get_older_activities_url(
     before = tk.request.args.get("before")
     is_first_page = after is None and before is None
     url = None
-    if after or (has_more and (before or is_first_page)):
+    if stream and (after or (has_more and (before or is_first_page))):
         before_time = datetime.fromisoformat(
             stream[-1]["timestamp"]
         )
@@ -85,7 +85,7 @@ def _get_newer_activities_url(
     before = tk.request.args.get("before")
     url = None
 
-    if before or (has_more and after):
+    if stream and (before or (has_more and after)):
         after_time = datetime.fromisoformat(
             stream[0]["timestamp"]
         )
