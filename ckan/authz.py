@@ -231,8 +231,10 @@ def is_authorized(action: str, context: Context,
         # If the auth function is flagged as not allowing anonymous access,
         # and an existing user object is not provided in the context, deny
         # access straight away
+        user_obj = context.get('auth_user_obj')
+        anonymous = not user_obj or getattr(user_obj, 'is_anonymous', False)
         if not getattr(auth_function, 'auth_allow_anonymous_access', False) \
-           and not context.get('auth_user_obj'):
+           and anonymous:
             if isinstance(auth_function, functools.partial):
                 name = auth_function.func.__name__
             else:
