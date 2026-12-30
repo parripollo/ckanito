@@ -1,0 +1,1 @@
+/datastore/dump of a table whose resource no longer exists returns a 404 instead of a 500.
