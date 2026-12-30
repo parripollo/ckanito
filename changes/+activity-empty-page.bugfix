@@ -1,0 +1,1 @@
+An activity stream page with `after` or `before` and no activities to show no longer returns a 500.
