@@ -80,7 +80,7 @@ def dump(resource_id: str):
 
     try:
         check_access('datastore_search', {}, {'resource_id': resource_id})
-    except NotAuthorized:
+    except (ObjectNotFound, NotAuthorized):
         abort(404, _('DataStore resource not found'))
 
 

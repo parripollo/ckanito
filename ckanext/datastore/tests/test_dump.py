@@ -3,6 +3,7 @@
 import unittest.mock as mock
 import json
 import pytest
+import ckan.model as model
 import ckan.tests.helpers as helpers
 import ckan.tests.factories as factories
 import xml.etree.ElementTree as ET
@@ -95,6 +96,24 @@ class TestDatastoreDump(object):
     def test_dump_does_not_exist_raises_404(self, app):
 
         app.get("/datastore/dump/does-not-exist", status=404)
+
+    @pytest.mark.ckan_config("ckan.plugins", "datastore")
+    @pytest.mark.usefixtures("clean_datastore", "with_plugins")
+    def test_dump_table_without_resource_raises_404(self, app):
+        resource = factories.Resource()
+        helpers.call_action(
+            "datastore_create",
+            resource_id=resource["id"],
+            force=True,
+            records=[{"book": "annakarenina"}],
+        )
+        # the resource is gone but its table is still in the datastore
+        model.Session.query(model.Resource).filter_by(
+            id=resource["id"]
+        ).delete()
+        model.Session.commit()
+
+        app.get(f"/datastore/dump/{resource['id']}", status=404)
 
     @pytest.mark.ckan_config("ckan.plugins", "datastore")
     @pytest.mark.usefixtures("clean_datastore", "with_plugins")
