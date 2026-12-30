@@ -59,6 +59,41 @@ def test_get_user_not_found():
     assert auth._get_user(name) is None
 
 
+def _auth_functions_for_logged_in_users():
+    return sorted(
+        name for name in auth.auth_functions_list()
+        if not getattr(
+            auth._AuthFunctions.get(name),
+            "auth_allow_anonymous_access", False
+        )
+    )
+
+
+@pytest.mark.parametrize("name", _auth_functions_for_logged_in_users())
+def test_anonymous_user_object_is_refused(name):
+    """A request without credentials carries an AnonymousUser in
+    `auth_user_obj`, not None."""
+    context = {"user": "", "auth_user_obj": model.AnonymousUser()}
+
+    result = auth.is_authorized(name, context, {})
+
+    assert not result["success"]
+    assert "requires an authenticated user" in result["msg"]
+
+
+@pytest.mark.usefixtures("non_clean_db")
+def test_anonymous_api_call_is_refused(app):
+    dataset = factories.Dataset()
+    user = factories.User()
+
+    response = app.post(
+        "/api/action/package_collaborator_delete",
+        json={"id": dataset["id"], "user_id": user["id"]},
+    )
+
+    assert response.status_code == 403
+
+
 def test_no_attributes_set_on_imported_auth_members():
     import ckan.logic.auth.get as auth_get
     logic.check_access("package_search", {})

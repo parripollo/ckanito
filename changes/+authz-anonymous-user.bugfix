@@ -1,0 +1,1 @@
+`is_authorized` treats the `AnonymousUser` object of a request without credentials as an anonymous user, so auth functions that are not open to anonymous users are refused before they run.
